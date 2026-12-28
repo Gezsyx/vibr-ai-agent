@@ -15,16 +15,23 @@ class KnowledgeRetriever:
         query: str,
         limit: int = 5,
         threshold: float = 0.65
-    ):
+    ) -> list[dict]:
 
-        if not query.strip():
+        if not query or not query.strip():
             return []
+
+        if limit < 1:
+            raise ValueError("Limit must be greater than 0.")
+
+        if not 0 <= threshold <= 1:
+            raise ValueError("Threshold must be between 0 and 1.")
 
         query_embedding = embedding_service.embed_query(query)
         vector = Vector(query_embedding.tolist())
 
         async with await psycopg.AsyncConnection.connect(
-            settings.DATABASE_URL
+            settings.DATABASE_URL,
+            connect_timeout=15
         ) as conn:
 
             await register_vector_async(conn)

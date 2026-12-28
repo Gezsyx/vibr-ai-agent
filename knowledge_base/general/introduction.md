@@ -1,4 +1,24 @@
+
 # Pengenalan Aplikasi Vibr
 
 ## Deskripsi
-Vibr adalah aplikasi yang memudahkan kamu untuk mengelola akun sosial media. Dengan Vibr kamu bisa mengatur jadwal postingan, membuat konten, menganalisis performa, serta membalas pesan atau komentar melalui satu aplikasi.
+Vibr adalah aplikasi pengelolaan media sosial yang
+membantu pengguna mengelola akun sosial media
+melalui satu aplikasi.
+
+Fitur utama Vibr meliputi:
+- Menghubungkan akun media sosial.
+- Membuat dan mengelola konten.
+- Menjadwalkan publikasi postingan.
+- Menganalisis performa akun media sosial.
+
+## Ketersediaan Fitur
+Tidak semua fitur yang direncanakan sudah tersedia.
+Untuk mengetahui status ketersediaan fitur tertentu,
+gunakan dokumentasi fitur terkait sebagai referensi utama.
+
+## Platform
+- Instagram
+- Facebook
+- Threads
+- Canva
