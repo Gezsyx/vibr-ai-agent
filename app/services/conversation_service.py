@@ -98,9 +98,9 @@ class ConversationService:
             # Ambil pesan terbaru, lalu urutkan dari lama ke baru
             cursor = await conn.execute(
                 """
-                SELECT role, content, created_at
+                SELECT id, role, content, created_at
                 FROM (
-                    SELECT role, content, created_at, id
+                    SELECT id, role, content, created_at
                     FROM vibr_conversation_messages
                     WHERE conversation_id = %s
                     ORDER BY created_at DESC, id DESC
@@ -115,9 +115,10 @@ class ConversationService:
 
         return [
             {
-                "role": row[0],
-                "content": row[1],
-                "created_at": row[2]
+                "id": str(row[0]),
+                "role": row[1],
+                "content": row[2],
+                "created_at": row[3]
             }
             for row in rows
         ]

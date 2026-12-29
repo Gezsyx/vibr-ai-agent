@@ -33,7 +33,7 @@ ADD CONSTRAINT unique_knowledge_source_chunk
 UNIQUE (source, chunk_index);
 
 
-=================================================
+-- =================================================
 
 -- =========================================
 -- CONVERSATIONS
@@ -42,7 +42,7 @@ UNIQUE (source, chunk_index);
 CREATE TABLE IF NOT EXISTS vibr_conversations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
-    user_id UUID NOT NULL,
+    user_id VARCHAR(255) NOT NULL,
 
     title VARCHAR(255) NOT NULL DEFAULT 'New Conversation',
 

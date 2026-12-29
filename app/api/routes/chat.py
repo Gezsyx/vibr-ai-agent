@@ -1,15 +1,20 @@
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Header
+from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.schemas.chat import ChatRequest, ChatResponse
-from app.services.llm_service import llm_service
-from app.services.conversation_service import conversation_service
-from app.prompts.system_prompt import VIBR_SYSTEM_PROMPT
 from app.core.config import settings
+from app.core.security import get_user_id, verify_internal_api_key
 from app.knowledge.retriever import knowledge_retriever
-from fastapi import APIRouter, HTTPException, Header, Depends
-from app.core.security import verify_internal_api_key
+from app.prompts.system_prompt import VIBR_SYSTEM_PROMPT
+from app.schemas.chat import (
+    ChatRequest,
+    ChatResponse,
+    ConversationListResponse,
+    ConversationMessagesResponse,
+    DeleteConversationResponse,
+)
+from app.services.conversation_service import conversation_service
+from app.services.llm_service import llm_service
 
 router = APIRouter(
     prefix="/chat",
@@ -26,12 +31,10 @@ MAX_HISTORY_MESSAGES = 10
 )
 async def chat(
     request: ChatRequest,
-    x_user_id: UUID = Header(..., alias="X-User-ID")
+    user_id: str = Depends(get_user_id)
 ):
 
     try:
-        user_id = str(x_user_id)
-
         # 1. Buat atau validasi conversation
         if request.conversation_id is None:
 
@@ -183,4 +186,103 @@ ATURAN CONVERSATION MEMORY:
         raise HTTPException(
             status_code=502,
             detail="Failed to process chat request."
+        )
+
+
+@router.get(
+    "/conversations",
+    response_model=ConversationListResponse,
+    dependencies=[Depends(verify_internal_api_key)]
+)
+async def list_conversations(
+    user_id: str = Depends(get_user_id)
+):
+    try:
+        conversations = await conversation_service.list_conversations(
+            user_id=user_id
+        )
+
+        return ConversationListResponse(conversations=conversations)
+
+    except Exception as error:
+        print(f"List conversations error: {error}")
+
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to retrieve conversations."
+        )
+
+
+@router.get(
+    "/conversations/{conversation_id}/messages",
+    response_model=ConversationMessagesResponse,
+    dependencies=[Depends(verify_internal_api_key)]
+)
+async def get_conversation_messages(
+    conversation_id: UUID,
+    limit: int = Query(default=50, ge=1, le=200),
+    user_id: str = Depends(get_user_id)
+):
+    try:
+        messages = await conversation_service.get_conversation_messages(
+            conversation_id=str(conversation_id),
+            user_id=user_id,
+            limit=limit
+        )
+
+        return ConversationMessagesResponse(
+            conversation_id=conversation_id,
+            messages=messages
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        )
+
+    except Exception as error:
+        print(f"Get conversation messages error: {error}")
+
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to retrieve conversation messages."
+        )
+
+
+@router.delete(
+    "/conversations/{conversation_id}",
+    response_model=DeleteConversationResponse,
+    dependencies=[Depends(verify_internal_api_key)]
+)
+async def delete_conversation(
+    conversation_id: UUID,
+    user_id: str = Depends(get_user_id)
+):
+    try:
+        deleted = await conversation_service.delete_conversation(
+            conversation_id=str(conversation_id),
+            user_id=user_id
+        )
+
+        if not deleted:
+            raise HTTPException(
+                status_code=404,
+                detail="Conversation not found."
+            )
+
+        return DeleteConversationResponse(
+            conversation_id=conversation_id,
+            deleted=True
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        print(f"Delete conversation error: {error}")
+
+        raise HTTPException(
+            status_code=502,
+            detail="Failed to delete conversation."
         )
