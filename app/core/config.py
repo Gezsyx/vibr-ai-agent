@@ -1,3 +1,4 @@
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,7 +18,11 @@ class Settings(BaseSettings):
     LLM_TEMPERATURE: float = 0.7
     LLM_MAX_TOKENS: int = 2048
     LLM_TIMEOUT: int = 60
+
     DATABASE_URL: str
+
+    # Internal authentication
+    INTERNAL_API_KEY: str
 
     model_config = SettingsConfigDict(
         env_file=".env",
